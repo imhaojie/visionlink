@@ -1,0 +1,168 @@
+{
+  "name": "助盲向导 TBox Intent Map",
+  "source": {
+    "repo": "visionlink-android",
+    "primary_file": "app/src/main/java/com/visionlink/android/audio/VoiceCommandManager.kt",
+    "notes": "Converted from Android VoiceCommandManager COMMANDS, INTENT_KEYWORDS, HELP_TEXT_ZH, and COMMAND_SECURITY."
+  },
+  "tbox_classifier_contract": {
+    "output_language": "zh-CN",
+    "output_policy": "Only output one intent id from intents[].id. No punctuation or explanation.",
+    "fallback_intent": "unknown"
+  },
+  "intents": [
+    {
+      "id": "capture_analyze",
+      "label": "拍照分析",
+      "security": "open",
+      "keywords": ["拍照", "分析", "拍", "看看", "看一眼", "前面有什么", "前面", "周围", "什么", "take photo", "analyze", "what's ahead"],
+      "tbox_route": "if image exists -> VL模型; if no image in web -> text fallback says 正在获取眼镜画面; if GPASS hardware -> 眼镜设备拍照采集"
+    },
+    {
+      "id": "mode_obstacle",
+      "label": "避障模式",
+      "security": "open",
+      "keywords": ["障碍物", "避障", "挡", "安全", "obstacle"],
+      "tbox_route": "set current_mode=obstacle; if image exists -> VL模型"
+    },
+    {
+      "id": "mode_read_text",
+      "label": "读文字模式",
+      "security": "open",
+      "keywords": ["读文本", "读文字", "念", "读一下", "书", "信", "牌", "read text"],
+      "tbox_route": "set current_mode=read_text; if image exists -> VL模型"
+    },
+    {
+      "id": "mode_scene",
+      "label": "场景描述模式",
+      "security": "open",
+      "keywords": ["场景", "描述", "描述一下", "环境", "什么样", "scene"],
+      "tbox_route": "set current_mode=scene; if image exists -> VL模型"
+    },
+    {
+      "id": "mode_guide",
+      "label": "指向引导模式",
+      "security": "open",
+      "keywords": ["指向引导", "指向", "引导", "带路", "走", "guide"],
+      "tbox_route": "set current_mode=guide; if image exists -> VL模型"
+    },
+    {
+      "id": "lock_target",
+      "label": "锁定目标",
+      "security": "open",
+      "keywords": ["锁定", "锁定目标", "lock"],
+      "tbox_route": "web MVP: reply 尚未接入连续目标锁定; hardware/multiframe: set locked_target"
+    },
+    {
+      "id": "unlock_target",
+      "label": "取消锁定",
+      "security": "open",
+      "keywords": ["取消锁定", "解锁", "unlock"],
+      "tbox_route": "clear locked_target"
+    },
+    {
+      "id": "start_continuous",
+      "label": "开始连续检测",
+      "security": "open",
+      "keywords": ["开始检测", "持续检测", "start"],
+      "tbox_route": "web MVP: tell user single-frame simulation only; hardware: enable continuous_enabled"
+    },
+    {
+      "id": "stop_continuous",
+      "label": "停止连续检测",
+      "security": "open",
+      "keywords": ["停止检测", "停止", "stop"],
+      "tbox_route": "set continuous_enabled=false"
+    },
+    {
+      "id": "help",
+      "label": "帮助",
+      "security": "open",
+      "keywords": ["帮助", "命令", "怎么用", "help"],
+      "tbox_route": "text model short help"
+    },
+    {
+      "id": "volume_up",
+      "label": "音量调大",
+      "security": "open",
+      "keywords": ["大声一点", "音量大一点", "听不清", "louder"],
+      "tbox_route": "web MVP: acknowledge preference; hardware: adjust TTS volume"
+    },
+    {
+      "id": "volume_down",
+      "label": "音量调小",
+      "security": "open",
+      "keywords": ["小声一点", "音量小一点", "太吵", "softer"],
+      "tbox_route": "web MVP: acknowledge preference; hardware: adjust TTS volume"
+    },
+    {
+      "id": "speed_down",
+      "label": "语速调慢",
+      "security": "open",
+      "keywords": ["说慢点", "慢一点", "太快", "slower"],
+      "tbox_route": "set user_profile.tts_speed=slow"
+    },
+    {
+      "id": "speed_up",
+      "label": "语速调快",
+      "security": "open",
+      "keywords": ["说快点", "快一点", "太慢", "faster"],
+      "tbox_route": "set user_profile.tts_speed=fast"
+    },
+    {
+      "id": "repeat",
+      "label": "重复上一句",
+      "security": "open",
+      "keywords": ["重复", "再说一遍", "没听清", "repeat"],
+      "tbox_route": "return last_spoken_text if present"
+    },
+    {
+      "id": "pause",
+      "label": "暂停",
+      "security": "open",
+      "keywords": ["暂停", "停一下", "安静", "pause"],
+      "tbox_route": "set paused=true"
+    },
+    {
+      "id": "resume",
+      "label": "恢复",
+      "security": "open",
+      "keywords": ["恢复", "继续", "resume"],
+      "tbox_route": "set paused=false"
+    },
+    {
+      "id": "switch_user",
+      "label": "切换用户",
+      "security": "protected",
+      "keywords": ["切换用户", "换人", "不是", "switch user"],
+      "tbox_route": "web MVP: simulate voiceprint result; hardware: run voiceprint identification"
+    },
+    {
+      "id": "enroll_voiceprint",
+      "label": "注册声纹",
+      "security": "protected",
+      "keywords": ["注册声纹", "添加用户", "添加", "enroll"],
+      "tbox_route": "web MVP: explain registration is hardware/audio channel; platform: route to voiceprint service if available"
+    },
+    {
+      "id": "close",
+      "label": "关闭",
+      "security": "protected",
+      "keywords": ["关闭", "退出", "close"],
+      "tbox_route": "end session"
+    },
+    {
+      "id": "unknown",
+      "label": "未知",
+      "security": "open",
+      "keywords": [],
+      "tbox_route": "short general answer or ask for one visual command"
+    }
+  ],
+  "protected_command_policy": {
+    "source": "VoicePrintController.kt + VoiceCommandManager.kt",
+    "web_mvp": "Do not block core vision commands on voiceprint. Simulate identity with user_profile.",
+    "hardware_target": "Before switch_user, enroll_voiceprint, close, and init_ai, verify enrolled voiceprint if platform audio identity service exists."
+  },
+  "short_help_zh": "你可以说：前面有什么、读文字、描述环境、指向引导、避障、重复、说慢点、切换用户。"
+}

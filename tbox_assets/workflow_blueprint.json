@@ -1,0 +1,274 @@
+{
+  "name": "助盲向导 TBox Workflow Blueprint",
+  "app": {
+    "current_title": "助盲向导",
+    "target_title": "助盲向导"
+  },
+  "local_artifacts": [
+    "VISIONLINK_TBOX_MIGRATION_PLAN.md",
+    "tbox_assets/README.md",
+    "tbox_assets/tbox_configuration_snapshot.md",
+    "tbox_assets/manual_retest_steps.md",
+    "tbox_assets/competition_demo_runbook.md",
+    "tbox_assets/competition_submission_brief.md",
+    "tbox_assets/completion_audit.md",
+    "tbox_assets/deliverable_manifest.md",
+    "tbox_assets/generate_visual_test_assets.py",
+    "tbox_assets/visionlink_intents.json",
+    "tbox_assets/visionlink_prompts.md",
+    "tbox_assets/visual_test_assets.json",
+    "tbox_assets/visionlink_local_demo.html",
+    "tbox_assets/web_simulation_test_cases.md",
+    "tbox_assets/visual_branch_verification_log.md",
+    "tbox_assets/mcp_integration_plan.md",
+    "tbox_assets/mcp_execution_checklist.md",
+    "tbox_assets/verify_delivery.py",
+    "tbox_assets/video_diagnosis_20260713_capture_stall.md"
+  ],
+  "variables": [
+    {
+      "name": "current_mode",
+      "scope": "session",
+      "default": "scene",
+      "allowed_values": [
+        "obstacle",
+        "read_text",
+        "scene",
+        "guide"
+      ]
+    },
+    {
+      "name": "last_spoken_text",
+      "scope": "session",
+      "default": ""
+    },
+    {
+      "name": "locked_target",
+      "scope": "session",
+      "default": ""
+    },
+    {
+      "name": "continuous_enabled",
+      "scope": "session",
+      "default": false
+    },
+    {
+      "name": "user_profile",
+      "scope": "session",
+      "default": {
+        "user_id": "default",
+        "name": "默认用户",
+        "preferred_mode": "obstacle",
+        "speech_style": "short",
+        "language": "zh-CN",
+        "tts_speed": "normal"
+      }
+    }
+  ],
+  "current_nodes_observed": [
+    {
+      "name": "开始",
+      "role": "input",
+      "outputs": [
+        "当前对话信息",
+        "当前对话图片"
+      ]
+    },
+    {
+      "name": "条件分支",
+      "role": "route",
+      "observed_rule": "图片URL非空 -> VL模型; otherwise -> 意图识别"
+    },
+    {
+      "name": "VL模型",
+      "role": "vision_llm",
+      "model": "Qwen-VL-Max-0408",
+      "status": "configured_and_native_user_request_verified",
+      "prompt_inputs": [
+        "眼镜设备拍照采集/图片数据地址",
+        "开始/当前对话图片",
+        "开始/当前对话信息"
+      ],
+      "dispatch_contract": {
+        "obstacle": "障碍物、方向、距离感、动作建议，25字内",
+        "read_text": "只读可见文字，看不清时给重拍引导，50字内",
+        "scene": "主要环境、关键人物或物体、最高风险，50字内",
+        "guide": "目标、方向、行动建议，35字内"
+      },
+      "native_request_binding": "开始/当前对话信息"
+    },
+    {
+      "name": "意图识别",
+      "role": "intent",
+      "status": "configured_for_hardware_capture",
+      "observed_at": "2026-07-11 Asia/Shanghai",
+      "observed_summary": "Visual intents such as 看看、前面有什么、拍照、避障、读文字、OCR、描述场景、指向 and 引导 are listed under the 拍照 route.",
+      "release_note": "This matches the official glasses guidance: visual requests on real hardware should trigger capture. Web no-image behavior is not a substitute for hardware preview validation."
+    },
+    {
+      "name": "眼镜设备拍照采集",
+      "role": "gpass_hardware_capture",
+      "status": "online_draft_guarded_awaiting_new_hardware_preview",
+      "prompt_message": "正在拍照，请保持头部稳定",
+      "observed_at": "2026-07-13 16:11:41 Asia/Shanghai",
+      "required_outputs": [
+        "拍照的处理状态",
+        "图片数据地址"
+      ]
+    },
+    {
+      "name": "分支_1",
+      "role": "capture_result_guard",
+      "status": "configured_online_2026-07-13_19-01_asia_shanghai",
+      "success_condition": "图片数据地址非空",
+      "success_route": "VL模型 -> 结束",
+      "failure_route": "图片数据地址为空 -> 结束_1；拍照插件异常 -> 结束_1",
+      "failure_speech": "没有获取到眼镜画面，请确认眼镜在线和摄像头权限后重试。"
+    },
+    {
+      "name": "文本大模型",
+      "role": "text_fallback",
+      "model": "Qwen3.6-plus",
+      "status": "configured_without_fake_camera_waiting_reply"
+    },
+    {
+      "name": "结束",
+      "role": "output",
+      "status": "configured"
+    }
+  ],
+  "recommended_routes": [
+    {
+      "priority": 1,
+      "condition": "current_conversation_image.url is not empty",
+      "route": "VL模型 -> 结束",
+      "why": "Web simulation image upload should hit vision model directly."
+    },
+    {
+      "priority": 2,
+      "condition": "text matches visual trigger words",
+      "route_web": "上传图片时直接 VL模型；无真实眼镜时不得把过程提示当成功",
+      "route_hardware": "眼镜设备拍照采集 -> 图片数据地址非空条件 -> VL模型或失败口播 -> 结束",
+      "why": "Hardware capture must return a non-empty image before the vision model runs; plugin exceptions use the same failure end node."
+    },
+    {
+      "priority": 3,
+      "condition": "text matches route/weather/user preference intent",
+      "route": "optional MCP/service -> 口播压缩 -> 结束",
+      "why": "MCP is enhancement only."
+    },
+    {
+      "priority": 4,
+      "condition": "unknown/general text",
+      "route": "文本大模型 -> 结束"
+    }
+  ],
+  "mcp_enhancement": {
+    "status": "planned_as_optional_enhancement",
+    "evidence_checked_at": "2026-07-07 20:56 Asia/Shanghai",
+    "observed_tbox_entries": [
+      "首页导航包含 服务市场",
+      "首页导航包含 插件",
+      "首页导航包含 技能",
+      "首页提示 赠送10000K Tokens 额度",
+      "工作流页包含 资源/插件/全局变量 入口"
+    ],
+    "execution_checklist": "tbox_assets/mcp_execution_checklist.md",
+    "guardrail": "MCP must not block the core image -> VL模型 -> short speech path."
+  },
+  "visual_trigger_words": [
+    "看看",
+    "拍照",
+    "前面有什么",
+    "前方",
+    "周围",
+    "避障",
+    "障碍物",
+    "危险",
+    "读文字",
+    "读一下",
+    "OCR",
+    "牌子",
+    "菜单",
+    "描述环境",
+    "场景描述",
+    "指向",
+    "引导",
+    "找东西",
+    "带路"
+  ],
+  "web_simulation": {
+    "local_simulator": {
+      "path": "tbox_assets/visionlink_local_demo.html",
+      "title": "助盲向导 GPASS Local Simulator",
+      "status": "browser_verified",
+      "verified_at": "2026-07-07 20:48 Asia/Shanghai",
+      "verified_behaviors": [
+        "Interactive Prompt, Image, and Run controls are visible in a 1280x720 viewport.",
+        "T-102 with OCR sign image follows 开始 > 条件分支 > VL模型 > 结束.",
+        "T-102 without image follows 开始 > 条件分支 > 意图识别 > 文本大模型 > 结束 and outputs 正在获取眼镜画面.",
+        "Browser console has no errors."
+      ],
+      "scope": "Local expected-flow simulator only; does not prove real TBox model output."
+    },
+    "image_upload_entry": "运行面板底部 + -> 相册",
+    "environment_params_limitation": "No direct 图片URL field in environment params modal.",
+    "local_test_image": "tmp/visionlink_tbox_test_scene.png",
+    "requires_upload_confirmation": true,
+    "known_failures": [
+      {
+        "id": "T-005",
+        "input": "读一下这个牌子",
+        "image": "none",
+        "observed_at": "2026-07-07 20:05 Asia/Shanghai",
+        "observed": "Routed into 眼镜设备拍照采集 and remained generating until manually stopped.",
+        "required_fix": "In web simulation, route visual/OCR trigger text without an uploaded image to 文本大模型 or an explicit upload-image prompt. Only call 眼镜设备拍照采集 in GPASS hardware preview/channel.",
+        "mitigation_status": "Intent prompt updated; Chinese original still needs manual retest because local automation cannot reliably input Chinese into the run iframe."
+      }
+    ],
+    "verified_after_fix": [
+      {
+        "id": "T-006",
+        "input": "read this sign",
+        "image": "none",
+        "observed_at": "2026-07-07 20:12 Asia/Shanghai",
+        "observed": "Returned 正在获取眼镜画面 and highlighted 文本大模型 path; no hardware capture hang."
+      }
+    ],
+    "visual_image_tests": [
+      {
+        "ids": [
+          "T-101",
+          "T-102",
+          "T-103",
+          "T-104",
+          "T-105"
+        ],
+        "verified_at": "2026-07-07 21:33-21:39 Asia/Shanghai",
+        "result": "5/5 passed; every uploaded-image case followed 开始 -> 条件分支 -> VL模型(Qwen-VL-Max-0408) -> 结束.",
+        "evidence": "tbox_assets/visual_branch_verification_log.md"
+      }
+    ]
+  },
+  "completion_gates": [
+    "T-001 help text passes",
+    "T-002 visual text without image does not hallucinate",
+    "T-006 English OCR equivalent without image reaches 文本大模型",
+    "T-101 through T-105 uploaded-image tests pass",
+    "Application and startup greeting are renamed to 助盲向导",
+    "Rokid authorization credential is obtained and 提交预览 succeeds",
+    "GPASS preview validates capture success status, non-empty image return, VL output, TTS, and exit",
+    "Local delivery package passes tbox_assets/verify_delivery.py"
+  ],
+  "online_fix_20260713": {
+    "saved_at": "2026-07-13 19:01 Asia/Shanghai",
+    "application_title": "助盲向导",
+    "capture_prompt": "正在拍照，请保持头部稳定",
+    "normal_route": "眼镜设备拍照采集 -> 分支_1(图片数据地址非空) -> VL模型 -> 结束",
+    "empty_image_route": "分支_1(否则) -> 结束_1",
+    "plugin_exception_route": "眼镜设备拍照采集(异常分支) -> 结束_1",
+    "failure_speech": "没有获取到眼镜画面，请确认眼镜在线和摄像头权限后重试。",
+    "preview_submission_status": "not_submitted_after_this_fix",
+    "hardware_boundary": "If the GPASS/Rokid SDK never returns success or failure, downstream workflow nodes cannot run."
+  }
+}

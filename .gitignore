@@ -1,0 +1,17 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+local.properties
+.playwright-cli/
+.playwright-mcp/
+visionlink_tbox_delivery_*/
+visionlink_tbox_delivery_*.zip
+visionlink_tbox_delivery_*.zip.sha256
+/tmp/*
+!/tmp/visionlink_tbox_*.png

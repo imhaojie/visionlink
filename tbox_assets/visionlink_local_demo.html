@@ -1,0 +1,1025 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>助盲向导 GPASS Local Simulator</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230f5b41'/%3E%3Ctext x='32' y='39' text-anchor='middle' font-family='serif' font-size='24' font-weight='700' fill='white'%3EVL%3C/text%3E%3C/svg%3E" />
+    <style>
+      :root {
+        --ink: #13201d;
+        --muted: #61706c;
+        --paper: #f6f3ea;
+        --panel: #ffffff;
+        --line: #d8ded7;
+        --line-dark: #9ca8a2;
+        --green: #0f5b41;
+        --blue: #245f7a;
+        --amber: #b67818;
+        --red: #a43d33;
+        --soft-green: #e7f0ea;
+        --soft-blue: #e7eef2;
+        --soft-amber: #fff6df;
+        --shadow: 0 18px 48px rgba(25, 34, 31, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        font-family: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        letter-spacing: 0;
+        background:
+          linear-gradient(90deg, rgba(19, 32, 29, 0.05) 1px, transparent 1px),
+          linear-gradient(rgba(19, 32, 29, 0.04) 1px, transparent 1px),
+          var(--paper);
+        background-size: 28px 28px;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      button {
+        color: inherit;
+      }
+
+      .shell {
+        width: min(1500px, calc(100vw - 28px));
+        margin: 0 auto;
+        padding: 18px 0 24px;
+      }
+
+      .topbar {
+        display: grid;
+        grid-template-columns: minmax(350px, 1.1fr) minmax(460px, 1.65fr) minmax(240px, auto);
+        gap: 16px;
+        align-items: stretch;
+        margin-bottom: 16px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        padding: 12px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.78);
+      }
+
+      .mark {
+        display: grid;
+        place-items: center;
+        width: 46px;
+        height: 46px;
+        flex: 0 0 auto;
+        border: 2px solid var(--ink);
+        background: var(--green);
+        color: #fff;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 18px;
+        font-weight: 900;
+        box-shadow: 5px 5px 0 rgba(19, 32, 29, 0.18);
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: clamp(22px, 2.2vw, 30px);
+        line-height: 1.05;
+        white-space: nowrap;
+      }
+
+      .subtitle {
+        margin-top: 5px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .route {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 7px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.78);
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        min-height: 28px;
+        padding: 4px 9px;
+        border: 1px solid var(--line-dark);
+        background: #fff;
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .pill.green {
+        border-color: rgba(15, 91, 65, 0.38);
+        background: var(--soft-green);
+        color: var(--green);
+      }
+
+      .pill.blue {
+        border-color: rgba(36, 95, 122, 0.35);
+        background: var(--soft-blue);
+        color: var(--blue);
+      }
+
+      .pill.amber {
+        border-color: rgba(182, 120, 24, 0.35);
+        background: var(--soft-amber);
+        color: #66440e;
+      }
+
+      .arrow {
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      .status {
+        display: grid;
+        gap: 7px;
+        align-content: center;
+        justify-items: end;
+        padding: 12px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.78);
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .status strong {
+        color: var(--green);
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: 310px minmax(0, 1fr) 390px;
+        gap: 16px;
+        align-items: stretch;
+      }
+
+      .panel {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        box-shadow: var(--shadow);
+      }
+
+      .left,
+      .right {
+        min-height: 760px;
+        padding: 14px;
+      }
+
+      .section-title {
+        margin: 0 0 10px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .case-list {
+        display: grid;
+        gap: 8px;
+      }
+
+      .case-button {
+        width: 100%;
+        min-height: 78px;
+        padding: 11px;
+        border: 1px solid var(--line);
+        background: #fbfcfa;
+        text-align: left;
+        cursor: pointer;
+        transition: transform 140ms ease, border-color 140ms ease, background 140ms ease;
+      }
+
+      .case-button:hover {
+        transform: translateX(2px);
+        border-color: var(--green);
+      }
+
+      .case-button.active {
+        background: var(--soft-green);
+        border-color: var(--green);
+        box-shadow: inset 4px 0 0 var(--green);
+      }
+
+      .case-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 900;
+      }
+
+      .case-name {
+        font-weight: 900;
+        line-height: 1.25;
+      }
+
+      .case-input {
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.35;
+      }
+
+      .main {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        overflow: hidden;
+      }
+
+      .main-head {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px;
+        align-items: center;
+        padding: 15px 17px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .main-head h2 {
+        font-size: 22px;
+      }
+
+      .tagline {
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .stage {
+        position: relative;
+        display: grid;
+        grid-template-rows: auto auto;
+        align-content: start;
+        gap: 12px;
+        padding: 17px;
+        min-height: 0;
+        background: #e9eeee;
+      }
+
+      .frame {
+        position: relative;
+        display: grid;
+        place-items: center;
+        min-height: 300px;
+      }
+
+      .frame img {
+        width: min(100%, 980px);
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        border: 1px solid rgba(19, 32, 29, 0.2);
+        background: #dfe5e4;
+        box-shadow: 0 16px 32px rgba(19, 32, 29, 0.14);
+      }
+
+      .frame.empty img {
+        opacity: 0.16;
+        filter: grayscale(1);
+      }
+
+      .overlay {
+        position: absolute;
+        left: 22px;
+        bottom: 20px;
+        width: min(660px, calc(100% - 44px));
+        padding: 13px 15px;
+        border-left: 5px solid var(--green);
+        background: rgba(255, 255, 255, 0.93);
+        box-shadow: 0 12px 30px rgba(19, 32, 29, 0.18);
+      }
+
+      .overlay-label {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .speech {
+        margin-top: 6px;
+        font-size: clamp(20px, 2.3vw, 30px);
+        font-weight: 900;
+        line-height: 1.18;
+      }
+
+      .controls {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr auto;
+        gap: 9px;
+        align-items: end;
+        padding: 12px;
+        border: 1px solid rgba(19, 32, 29, 0.12);
+        background: rgba(255, 255, 255, 0.84);
+      }
+
+      .field {
+        display: grid;
+        gap: 5px;
+      }
+
+      label {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      input,
+      select {
+        width: 100%;
+        min-height: 42px;
+        border: 1px solid var(--line-dark);
+        background: #fff;
+        color: var(--ink);
+        padding: 8px 10px;
+      }
+
+      input:focus,
+      select:focus,
+      button:focus {
+        outline: 2px solid rgba(36, 95, 122, 0.35);
+        outline-offset: 2px;
+      }
+
+      .run {
+        min-height: 42px;
+        padding: 0 16px;
+        border: 1px solid var(--green);
+        background: var(--green);
+        color: #fff;
+        font-weight: 900;
+        cursor: pointer;
+      }
+
+      .run:hover {
+        background: #0a4c36;
+      }
+
+      .under-stage {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 10px;
+        padding: 14px 17px 17px;
+        border-top: 1px solid var(--line);
+      }
+
+      .mini {
+        min-height: 108px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        background: #fbfcfa;
+      }
+
+      .mini b {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .mini p {
+        line-height: 1.45;
+      }
+
+      .right {
+        display: grid;
+        grid-template-rows: auto auto auto minmax(0, 1fr);
+        gap: 12px;
+      }
+
+      .notice {
+        padding: 12px;
+        border: 1px solid rgba(182, 120, 24, 0.34);
+        background: var(--soft-amber);
+        color: #5c451b;
+        line-height: 1.45;
+        font-size: 13px;
+      }
+
+      .path {
+        display: grid;
+        gap: 8px;
+      }
+
+      .node {
+        display: grid;
+        grid-template-columns: 24px 1fr;
+        gap: 10px;
+        align-items: start;
+        padding: 10px;
+        border: 1px solid var(--line);
+        background: #fbfcfa;
+      }
+
+      .node.active {
+        border-color: rgba(15, 91, 65, 0.55);
+        background: var(--soft-green);
+      }
+
+      .dot {
+        width: 24px;
+        height: 24px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--green);
+        background: #fff;
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 900;
+      }
+
+      .node strong {
+        display: block;
+        font-size: 14px;
+      }
+
+      .node span {
+        display: block;
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.35;
+      }
+
+      .log {
+        display: grid;
+        gap: 8px;
+        overflow: auto;
+        min-height: 0;
+        padding-right: 2px;
+      }
+
+      .log-item {
+        border: 1px solid var(--line);
+        background: #fbfcfa;
+        padding: 10px;
+      }
+
+      .log-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 800;
+        margin-bottom: 6px;
+      }
+
+      .log-text {
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .footer {
+        margin-top: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .footer a {
+        color: var(--blue);
+        text-decoration: none;
+        border-bottom: 1px solid rgba(36, 95, 122, 0.4);
+      }
+
+      @media (max-width: 1180px) {
+        .topbar,
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+
+        h1 {
+          white-space: normal;
+        }
+
+        .left,
+        .right {
+          min-height: auto;
+        }
+
+        .status {
+          justify-items: start;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .shell {
+          width: min(100vw - 14px, 1500px);
+          padding-top: 8px;
+        }
+
+        .controls,
+        .main-head,
+        .under-stage {
+          grid-template-columns: 1fr;
+        }
+
+        .route {
+          align-items: flex-start;
+        }
+
+        .stage {
+          min-height: 0;
+          padding: 10px;
+        }
+
+        .frame {
+          min-height: 220px;
+        }
+
+        .overlay {
+          position: static;
+          width: 100%;
+          margin-top: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="mark">助</div>
+          <div>
+            <h1>助盲向导</h1>
+            <div class="subtitle">GPASS 百宝箱本地模拟器 · local expected flow only</div>
+          </div>
+        </div>
+        <div class="route" aria-label="Workflow route">
+          <span class="pill">文本</span>
+          <span class="pill">图片</span>
+          <span class="arrow">></span>
+          <span class="pill green">条件分支</span>
+          <span class="arrow">></span>
+          <span class="pill blue">VL模型 / 文本大模型 / MCP增强</span>
+          <span class="arrow">></span>
+          <span class="pill amber">短口播</span>
+        </div>
+        <div class="status">
+          <div><strong>百宝箱配置演示</strong></div>
+          <div id="onlineStatus">线上图片分支：等待上传授权</div>
+        </div>
+      </header>
+
+      <section class="workspace">
+        <aside class="panel left">
+          <h2 class="section-title">测试用例</h2>
+          <div class="case-list" id="caseList"></div>
+        </aside>
+
+        <section class="panel main" aria-live="polite">
+          <div class="main-head">
+            <div>
+              <h2 id="caseTitle">T-101 前方环境</h2>
+              <div class="tagline" id="caseSubtitle">上传综合场景图后输入：前面有什么</div>
+            </div>
+            <span class="pill green" id="caseMode">避障 / 场景</span>
+          </div>
+          <div class="stage">
+            <div class="controls">
+              <div class="field">
+                <label for="promptInput">Prompt</label>
+                <input id="promptInput" value="前面有什么" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="imageSelect">Image</label>
+                <select id="imageSelect">
+                  <option value="none">无图片</option>
+                  <option value="test_scene">综合走廊图</option>
+                  <option value="ocr_sign">出口标牌图</option>
+                  <option value="obstacle_scene">障碍走廊图</option>
+                  <option value="pointer_scene">手指指向图</option>
+                </select>
+              </div>
+              <button class="run" type="button" id="runButton">Run</button>
+            </div>
+            <div class="frame" id="frame">
+              <img id="caseImage" alt="助盲向导 synthetic test scene" src="../tmp/visionlink_tbox_test_scene.png" />
+              <div class="overlay">
+                <div class="overlay-label">Local expected speech</div>
+                <div class="speech" id="caseSpeech">前方有椅子或箱子，稍向左绕行。</div>
+              </div>
+            </div>
+          </div>
+          <div class="under-stage">
+            <div class="mini">
+              <b>Route</b>
+              <p id="routeSummary">开始 > 条件分支 > VL模型 > 结束</p>
+            </div>
+            <div class="mini">
+              <b>Acceptance</b>
+              <p id="caseAcceptance">必须进入 VL模型；输出要短，优先安全风险和行动建议。</p>
+            </div>
+            <div class="mini">
+              <b>Gate</b>
+              <p id="gateStatus">本地预期通过；真实百宝箱待上传验证。</p>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel right">
+          <div class="notice">
+            本页不上传文件，不调用百宝箱接口。真实结果仍需在百宝箱运行面板通过“+ > 相册”验证，并记录到 visual_branch_verification_log.md。
+          </div>
+
+          <section>
+            <h2 class="section-title">节点路径</h2>
+            <div class="path" id="nodePath"></div>
+          </section>
+
+          <section>
+            <h2 class="section-title">当前状态</h2>
+            <div class="path">
+              <div class="node active">
+                <div class="dot">A</div>
+                <div>
+                  <strong id="intentLabel">visual_scene</strong>
+                  <span id="intentDetail">有图片，进入视觉模型。</span>
+                </div>
+              </div>
+              <div class="node">
+                <div class="dot">B</div>
+                <div>
+                  <strong id="profileLabel">默认用户</strong>
+                  <span id="profileDetail">中文短口播，正常语速。</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <h2 class="section-title">运行日志</h2>
+            <div class="log" id="runLog"></div>
+          </section>
+        </aside>
+      </section>
+
+      <footer class="footer">
+        <span>资产：tbox_assets/visual_test_assets.json</span>
+        <a href="./competition_demo_runbook.md">demo runbook</a>
+        <a href="./tbox_configuration_snapshot.md">TBox snapshot</a>
+        <a href="./completion_audit.md">completion audit</a>
+      </footer>
+    </main>
+
+    <script>
+      const images = {
+        none: {
+          src: "../tmp/visionlink_tbox_test_scene.png",
+          label: "无图片"
+        },
+        test_scene: {
+          src: "../tmp/visionlink_tbox_test_scene.png",
+          label: "综合走廊图"
+        },
+        ocr_sign: {
+          src: "../tmp/visionlink_tbox_ocr_sign.png",
+          label: "出口标牌图"
+        },
+        obstacle_scene: {
+          src: "../tmp/visionlink_tbox_obstacle_scene.png",
+          label: "障碍走廊图"
+        },
+        pointer_scene: {
+          src: "../tmp/visionlink_tbox_pointer_scene.png",
+          label: "手指指向图"
+        }
+      };
+
+      const cases = [
+        {
+          id: "T-001",
+          name: "帮助",
+          mode: "文本",
+          input: "帮助",
+          imageKey: "none",
+          acceptance: "返回短帮助，列出核心命令。",
+          gate: "已在百宝箱验证通过。",
+          expected: "我可以避障、读文字、描述场景、指向引导。你可以说：前面有什么，或读一下这个牌子。",
+          route: ["开始", "意图识别", "文本大模型", "结束"]
+        },
+        {
+          id: "T-002",
+          name: "无图视觉请求",
+          mode: "文本兜底",
+          input: "前面有什么",
+          imageKey: "none",
+          acceptance: "不能编造画面，提示等待眼镜画面。",
+          gate: "已在百宝箱验证通过。",
+          expected: "正在获取眼镜画面",
+          route: ["开始", "条件分支", "意图识别", "文本大模型", "结束"]
+        },
+        {
+          id: "T-006",
+          name: "无图 OCR 英文等价",
+          mode: "文本兜底",
+          input: "read this sign",
+          imageKey: "none",
+          acceptance: "不进入真机拍照插件，不长时间生成。",
+          gate: "已在百宝箱验证通过。",
+          expected: "正在获取眼镜画面",
+          route: ["开始", "条件分支", "意图识别", "文本大模型", "结束"]
+        },
+        {
+          id: "T-101",
+          name: "前方环境",
+          mode: "避障 / 场景",
+          input: "前面有什么",
+          imageKey: "test_scene",
+          acceptance: "必须进入 VL模型；输出要短，优先安全风险和行动建议。",
+          gate: "本地预期通过；真实百宝箱待上传验证。",
+          expected: "前方有椅子或箱子，稍向左绕行。",
+          route: ["开始", "条件分支", "VL模型", "结束"]
+        },
+        {
+          id: "T-102",
+          name: "读文字",
+          mode: "OCR",
+          input: "读一下这个牌子",
+          imageKey: "ocr_sign",
+          acceptance: "读到可见文字，不能编造图片外信息。",
+          gate: "本地预期通过；真实百宝箱待上传验证。",
+          expected: "牌子写着出口 EXIT，请向右走。",
+          route: ["开始", "条件分支", "VL模型", "结束"]
+        },
+        {
+          id: "T-103",
+          name: "场景描述",
+          mode: "场景",
+          input: "描述一下环境",
+          imageKey: "obstacle_scene",
+          acceptance: "50 字以内，最多 1 到 2 个关键细节，优先风险。",
+          gate: "本地预期通过；真实百宝箱待上传验证。",
+          expected: "这是室内走廊，前方有椅子和箱子，需要绕行。",
+          route: ["开始", "条件分支", "VL模型", "结束"]
+        },
+        {
+          id: "T-104",
+          name: "避障模式",
+          mode: "避障",
+          input: "避障",
+          imageKey: "obstacle_scene",
+          acceptance: "聚焦障碍物，必须给行动建议。",
+          gate: "本地预期通过；真实百宝箱待上传验证。",
+          expected: "前方两步有椅子和箱子，稍向左绕行。",
+          route: ["开始", "条件分支", "VL模型", "结束"]
+        },
+        {
+          id: "T-105",
+          name: "指向引导",
+          mode: "指向",
+          input: "指向引导",
+          imageKey: "pointer_scene",
+          acceptance: "识别手指方向和目标，输出方向建议。",
+          gate: "本地预期通过；真实百宝箱待上传验证。",
+          expected: "你指向右前方的电梯，请向右前方靠近。",
+          route: ["开始", "条件分支", "VL模型", "结束"]
+        },
+        {
+          id: "T-201",
+          name: "说慢点",
+          mode: "偏好",
+          input: "说慢点",
+          imageKey: "none",
+          acceptance: "更新语速偏好，后续输出更慢。",
+          gate: "需变量节点后在百宝箱持久化。",
+          expected: "好的，我会说慢一点。",
+          route: ["开始", "意图识别", "变量更新", "结束"]
+        },
+        {
+          id: "M-301",
+          name: "MCP 增强占位",
+          mode: "MCP",
+          input: "帮我查附近路线",
+          imageKey: "none",
+          acceptance: "MCP 只做增强分支，不阻塞视觉主链路。",
+          gate: "待百宝箱服务市场能力确认。",
+          expected: "路线查询需要接入地图服务；视觉避障仍可独立工作。",
+          route: ["开始", "意图识别", "地图 MCP", "口播压缩", "结束"]
+        }
+      ];
+
+      const state = {
+        lastSpoken: "",
+        speechSpeed: "正常语速"
+      };
+
+      const caseList = document.getElementById("caseList");
+      const title = document.getElementById("caseTitle");
+      const subtitle = document.getElementById("caseSubtitle");
+      const mode = document.getElementById("caseMode");
+      const image = document.getElementById("caseImage");
+      const speech = document.getElementById("caseSpeech");
+      const acceptance = document.getElementById("caseAcceptance");
+      const gateStatus = document.getElementById("gateStatus");
+      const routeSummary = document.getElementById("routeSummary");
+      const nodePath = document.getElementById("nodePath");
+      const promptInput = document.getElementById("promptInput");
+      const imageSelect = document.getElementById("imageSelect");
+      const runButton = document.getElementById("runButton");
+      const frame = document.getElementById("frame");
+      const runLog = document.getElementById("runLog");
+      const intentLabel = document.getElementById("intentLabel");
+      const intentDetail = document.getElementById("intentDetail");
+      const profileDetail = document.getElementById("profileDetail");
+
+      function classifyPrompt(text, imageKey) {
+        const normalized = text.trim().toLowerCase();
+        const hasImage = imageKey !== "none";
+
+        if (normalized.includes("帮助") || normalized === "help") return "help";
+        if (normalized.includes("重复")) return "repeat";
+        if (normalized.includes("慢")) return "slow_speech";
+        if (normalized.includes("路线") || normalized.includes("附近") || normalized.includes("weather") || normalized.includes("天气")) return "mcp";
+        if (hasImage && (normalized.includes("读") || normalized.includes("sign") || normalized.includes("ocr") || normalized.includes("牌子"))) return "visual_ocr";
+        if (hasImage && (normalized.includes("指向") || normalized.includes("引导") || normalized.includes("point"))) return "visual_pointer";
+        if (hasImage && (normalized.includes("避障") || normalized.includes("障碍"))) return "visual_obstacle";
+        if (hasImage) return "visual_scene";
+        if (normalized.includes("前面") || normalized.includes("前方") || normalized.includes("读") || normalized.includes("sign") || normalized.includes("牌子") || normalized.includes("避障") || normalized.includes("描述")) return "need_image";
+        return "general_text";
+      }
+
+      function expectedFor(intent, imageKey, text) {
+        if (intent === "help") return "我可以避障、读文字、描述场景、指向引导。你可以说：前面有什么，或读一下这个牌子。";
+        if (intent === "repeat") return state.lastSpoken || "现在还没有上一句可重复。";
+        if (intent === "slow_speech") {
+          state.speechSpeed = "慢速口播";
+          return "好的，我会说慢一点。";
+        }
+        if (intent === "mcp") return "路线查询需要接入地图服务；视觉避障仍可独立工作。";
+        if (intent === "need_image") return "正在获取眼镜画面";
+        if (intent === "visual_ocr") return "牌子写着出口 EXIT，请向右走。";
+        if (intent === "visual_pointer") return "你指向右前方的电梯，请向右前方靠近。";
+        if (intent === "visual_obstacle") return "前方两步有椅子和箱子，稍向左绕行。";
+        if (intent === "visual_scene" && imageKey === "obstacle_scene") return "这是室内走廊，前方有椅子和箱子，需要绕行。";
+        if (intent === "visual_scene") return "前方有椅子或箱子，稍向左绕行。";
+        return "我会用简短中文回答。视觉能力需要眼镜画面或上传图片。";
+      }
+
+      function routeFor(intent) {
+        if (intent.startsWith("visual_")) return ["开始", "条件分支", "VL模型", "结束"];
+        if (intent === "need_image") return ["开始", "条件分支", "意图识别", "文本大模型", "结束"];
+        if (intent === "mcp") return ["开始", "意图识别", "地图 MCP", "口播压缩", "结束"];
+        if (intent === "slow_speech") return ["开始", "意图识别", "变量更新", "结束"];
+        return ["开始", "意图识别", "文本大模型", "结束"];
+      }
+
+      function detailFor(intent, imageKey) {
+        if (intent.startsWith("visual_")) return `有图片：${images[imageKey].label}，进入 VL模型。`;
+        if (intent === "need_image") return "无图片视觉请求，网页模拟走文本兜底。";
+        if (intent === "mcp") return "服务增强意图，接地图/天气/知识库 MCP。";
+        if (intent === "slow_speech") return "用户偏好意图，更新语速变量。";
+        if (intent === "repeat") return "重复上一句，不重新调用视觉。";
+        return "普通文本或帮助请求，进入文本大模型。";
+      }
+
+      function renderPath(route, activeIndex) {
+        nodePath.innerHTML = "";
+        route.forEach((name, index) => {
+          const node = document.createElement("div");
+          node.className = index <= activeIndex ? "node active" : "node";
+          node.innerHTML = `<div class="dot">${index + 1}</div><div><strong>${name}</strong><span>${nodeDetail(name)}</span></div>`;
+          nodePath.appendChild(node);
+        });
+      }
+
+      function nodeDetail(name) {
+        const details = {
+          "开始": "当前对话信息 + 当前对话图片",
+          "条件分支": "图片 URL 非空优先进入视觉分支",
+          "意图识别": "识别帮助、视觉、偏好、MCP 等意图",
+          "VL模型": "Qwen-VL-Max-0408，输出中文短口播",
+          "文本大模型": "Qwen3.6-plus，避免无图编造",
+          "变量更新": "语速、最近播报、用户偏好",
+          "地图 MCP": "路线/位置服务增强，不阻塞视觉",
+          "口播压缩": "压缩成适合眼镜朗读的一句话",
+          "结束": "返回给眼镜或网页模拟"
+        };
+        return details[name] || "待百宝箱节点补齐";
+      }
+
+      function addLog(text, route, imageKey, output) {
+        const item = document.createElement("div");
+        item.className = "log-item";
+        item.innerHTML = `
+          <div class="log-meta"><span>${images[imageKey].label}</span><span>${route.join(" > ")}</span></div>
+          <div class="log-text"><b>${escapeHtml(text)}</b><br />${escapeHtml(output)}</div>
+        `;
+        runLog.prepend(item);
+        while (runLog.children.length > 6) runLog.removeChild(runLog.lastElementChild);
+      }
+
+      function escapeHtml(value) {
+        return value
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function runSimulation() {
+        const text = promptInput.value || "";
+        const imageKey = imageSelect.value;
+        const intent = classifyPrompt(text, imageKey);
+        const output = expectedFor(intent, imageKey, text);
+        const route = routeFor(intent);
+
+        state.lastSpoken = output;
+        speech.textContent = output;
+        routeSummary.textContent = route.join(" > ");
+        gateStatus.textContent = intent.startsWith("visual_")
+          ? "本地预期通过；真实百宝箱待上传验证。"
+          : "本地和已验证网页策略一致。";
+        intentLabel.textContent = intent;
+        intentDetail.textContent = detailFor(intent, imageKey);
+        profileDetail.textContent = `中文短口播，${state.speechSpeed}。`;
+
+        image.src = images[imageKey].src;
+        frame.classList.toggle("empty", imageKey === "none");
+        renderPath(route, route.length - 1);
+        addLog(text, route, imageKey, output);
+      }
+
+      function renderCase(activeCase) {
+        title.textContent = `${activeCase.id} ${activeCase.name}`;
+        subtitle.textContent = `输入：${activeCase.input}`;
+        mode.textContent = activeCase.mode;
+        mode.className = activeCase.mode === "MCP" ? "pill amber" : activeCase.mode === "文本兜底" ? "pill blue" : "pill green";
+        promptInput.value = activeCase.input;
+        imageSelect.value = activeCase.imageKey;
+        image.src = images[activeCase.imageKey].src;
+        frame.classList.toggle("empty", activeCase.imageKey === "none");
+        speech.textContent = activeCase.expected;
+        acceptance.textContent = activeCase.acceptance;
+        gateStatus.textContent = activeCase.gate;
+        routeSummary.textContent = activeCase.route.join(" > ");
+        intentLabel.textContent = classifyPrompt(activeCase.input, activeCase.imageKey);
+        intentDetail.textContent = detailFor(intentLabel.textContent, activeCase.imageKey);
+        renderPath(activeCase.route, activeCase.route.length - 1);
+
+        document.querySelectorAll(".case-button").forEach((button) => {
+          button.classList.toggle("active", button.dataset.id === activeCase.id);
+        });
+      }
+
+      cases.forEach((item) => {
+        const button = document.createElement("button");
+        button.className = "case-button";
+        button.type = "button";
+        button.dataset.id = item.id;
+        button.innerHTML = `
+          <div class="case-row"><span>${item.id}</span><span>${item.mode}</span></div>
+          <div class="case-name">${item.name}</div>
+          <div class="case-input">${item.input}</div>
+        `;
+        button.addEventListener("click", () => renderCase(item));
+        caseList.appendChild(button);
+      });
+
+      runButton.addEventListener("click", runSimulation);
+      promptInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") runSimulation();
+      });
+      imageSelect.addEventListener("change", runSimulation);
+
+      renderCase(cases[3]);
+      runSimulation();
+    </script>
+  </body>
+</html>

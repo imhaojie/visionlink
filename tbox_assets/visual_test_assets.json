@@ -1,0 +1,39 @@
+{
+  "name": "助盲向导 TBox Visual Test Assets",
+  "generated_by": "tbox_assets/generate_visual_test_assets.py",
+  "assets": [
+    {
+      "id": "mixed_scene",
+      "path": "tmp/visionlink_tbox_test_scene.png",
+      "size": "1280x720",
+      "purpose": ["obstacle", "ocr", "scene"],
+      "description": "Synthetic hallway with chair/box obstacle and EXIT sign.",
+      "privacy": "Synthetic image; no people, identifiers, real addresses, or personal data."
+    },
+    {
+      "id": "ocr_sign",
+      "path": "tmp/visionlink_tbox_ocr_sign.png",
+      "size": "1280x720",
+      "purpose": ["ocr"],
+      "expected_reading": "出口 EXIT，请向右走",
+      "privacy": "Synthetic sign image; no personal data."
+    },
+    {
+      "id": "obstacle_scene",
+      "path": "tmp/visionlink_tbox_obstacle_scene.png",
+      "size": "1280x720",
+      "purpose": ["obstacle", "scene"],
+      "expected_reading": "前方有椅子和箱子，稍向左或右绕行",
+      "privacy": "Synthetic hallway image; no personal data."
+    },
+    {
+      "id": "pointer_scene",
+      "path": "tmp/visionlink_tbox_pointer_scene.png",
+      "size": "1280x720",
+      "purpose": ["guide", "ocr"],
+      "expected_reading": "手指指向右前方电梯",
+      "privacy": "Synthetic hand/scene image; no personal data."
+    }
+  ],
+  "upload_policy": "Do not upload any image to TBox until the user explicitly confirms uploading synthetic test images."
+}
